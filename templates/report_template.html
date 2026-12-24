@@ -1,835 +1,1767 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Printer Usage Report</title>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg: #f0f2f5;
-            --card-bg: #ffffff;
-            --text: #1a1a2e;
-            --text-secondary: #6b7280;
-            --border: #e5e7eb;
+            --bg: #f2f4f9;
+            --bg-tint-1: rgba(59, 130, 246, 0.10);
+            --bg-tint-2: rgba(139, 92, 246, 0.09);
+            --card: #ffffff;
+            --card-2: #f8fafc;
+            --text: #0f172a;
+            --text-2: #475569;
+            --text-3: #94a3b8;
+            --border: #e6eaf2;
+            --line: #eef1f7;
+            --hover: #f7f9fc;
+            --muted-bg: #f1f4f9;
             --primary: #3b82f6;
-            --primary-light: #eff6ff;
-            --primary-dark: #2563eb;
-            --success: #10b981;
-            --warning: #f59e0b;
-            --danger: #ef4444;
-            --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
-            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.08), 0 4px 6px -2px rgba(0,0,0,0.05);
-            --radius: 12px;
-            --radius-sm: 8px;
+            --primary-ink: #2563eb;
+            --primary-soft: rgba(59, 130, 246, 0.10);
+            --violet: #8b5cf6;
+            --emerald: #10b981;
+            --amber: #f59e0b;
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+            --shadow-md: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 28px -14px rgba(15, 23, 42, 0.18);
+            --shadow-lg: 0 2px 4px rgba(15, 23, 42, 0.04), 0 22px 44px -18px rgba(15, 23, 42, 0.28);
+            --radius: 20px;
+            --radius-sm: 12px;
+            --chart-grid: #e9edf4;
+            --chart-tick: #7c8aa1;
+            --tooltip-bg: #0f172a;
+            --tooltip-text: #f1f5f9;
+            --badge-zero-bg: #f1f5f9; --badge-zero-fg: #64748b;
+            --badge-low-bg: #e8f1ff;  --badge-low-fg: #2563eb;
+            --badge-mid-bg: #fef3c7;  --badge-mid-fg: #b45309;
+            --badge-high-bg: #fce7f3; --badge-high-fg: #be185d;
+            --badge-peak-bg: #fee2e2; --badge-peak-fg: #b91c1c;
+            --hero-from: #0b1220;
+            --hero-mid: #13213f;
+            --hero-to: #1d3260;
+            --rs-bar: #c6d1e4;
+            --rs-dim: rgba(15, 23, 42, 0.07);
+            color-scheme: light;
+        }
+        [data-theme="dark"] {
+            --bg: #0a101f;
+            --bg-tint-1: rgba(59, 130, 246, 0.10);
+            --bg-tint-2: rgba(139, 92, 246, 0.08);
+            --card: #111a2e;
+            --card-2: #16203a;
+            --text: #e8eef9;
+            --text-2: #9aa8c1;
+            --text-3: #8291a9;
+            --border: rgba(148, 163, 184, 0.16);
+            --line: rgba(148, 163, 184, 0.09);
+            --hover: rgba(148, 163, 184, 0.07);
+            --muted-bg: #182342;
+            --primary: #60a5fa;
+            --primary-ink: #93c5fd;
+            --primary-soft: rgba(96, 165, 250, 0.14);
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 30px -14px rgba(0, 0, 0, 0.6);
+            --shadow-lg: 0 2px 4px rgba(0, 0, 0, 0.3), 0 24px 48px -18px rgba(0, 0, 0, 0.7);
+            --chart-grid: rgba(148, 163, 184, 0.13);
+            --chart-tick: #8a99b3;
+            --tooltip-bg: #e8eef9;
+            --tooltip-text: #0f172a;
+            --badge-zero-bg: rgba(148, 163, 184, 0.14); --badge-zero-fg: #94a3b8;
+            --badge-low-bg: rgba(96, 165, 250, 0.16);   --badge-low-fg: #93c5fd;
+            --badge-mid-bg: rgba(245, 158, 11, 0.16);   --badge-mid-fg: #fcd34d;
+            --badge-high-bg: rgba(236, 72, 153, 0.16);  --badge-high-fg: #f9a8d4;
+            --badge-peak-bg: rgba(239, 68, 68, 0.18);   --badge-peak-fg: #fca5a5;
+            --hero-from: #070d1a;
+            --hero-mid: #0f1b36;
+            --hero-to: #1a2c58;
+            --rs-bar: #32456b;
+            --rs-dim: rgba(2, 6, 16, 0.5);
+            color-scheme: dark;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
+        html { -webkit-text-size-adjust: 100%; }
+
         body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            background: var(--bg);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', 'PingFang SC', sans-serif;
+            font-feature-settings: 'cv11', 'ss01';
             color: var(--text);
-            line-height: 1.6;
-            padding: 24px;
+            line-height: 1.55;
+            min-height: 100vh;
+            background:
+                radial-gradient(900px 420px at 8% -6%, var(--bg-tint-1), transparent 60%),
+                radial-gradient(800px 420px at 96% 2%, var(--bg-tint-2), transparent 55%),
+                var(--bg);
+            background-attachment: fixed;
+            padding: 28px 24px 40px;
+            transition: background-color 0.25s ease, color 0.25s ease;
         }
 
-        .header {
+        .page { max-width: 1240px; margin: 0 auto; }
+
+        svg.i { display: block; width: 20px; height: 20px; }
+
+        /* ---------- Hero ---------- */
+        .hero {
+            position: relative;
+            overflow: hidden;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 28px;
+            gap: 24px;
             flex-wrap: wrap;
-            gap: 12px;
+            padding: 30px 32px;
+            border-radius: 26px;
+            color: #fff;
+            background: linear-gradient(125deg, var(--hero-from) 0%, var(--hero-mid) 58%, var(--hero-to) 100%);
+            box-shadow: 0 24px 48px -24px rgba(15, 23, 42, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            margin-bottom: 22px;
+            animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
-
-        .header h1 {
-            font-size: 28px;
-            font-weight: 700;
-            color: var(--text);
-            display: flex;
-            align-items: center;
-            gap: 10px;
+        .hero::before {
+            content: '';
+            position: absolute;
+            width: 520px; height: 520px;
+            right: -140px; top: -260px;
+            background: radial-gradient(closest-side, rgba(59, 130, 246, 0.55), transparent);
+            pointer-events: none;
         }
+        .hero::after {
+            content: '';
+            position: absolute;
+            width: 420px; height: 420px;
+            left: 22%; bottom: -320px;
+            background: radial-gradient(closest-side, rgba(139, 92, 246, 0.45), transparent);
+            pointer-events: none;
+        }
+        .hero > * { position: relative; z-index: 1; }
 
-        .header h1 .icon {
-            width: 36px; height: 36px;
-            background: var(--primary);
-            border-radius: 10px;
+        .hero-main { display: flex; align-items: center; gap: 18px; min-width: 0; }
+
+        .brand-icon {
+            flex: none;
+            width: 58px; height: 58px;
+            border-radius: 18px;
             display: flex; align-items: center; justify-content: center;
-            color: white; font-size: 20px;
+            background: linear-gradient(140deg, #4f8ef7, #7c6cf6);
+            box-shadow: 0 10px 24px -8px rgba(79, 142, 247, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+        }
+        .brand-icon svg { width: 28px; height: 28px; }
+
+        .eyebrow {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: #93c5fd;
+            margin-bottom: 4px;
+        }
+        .hero h1 {
+            font-size: 28px;
+            font-weight: 750;
+            letter-spacing: -0.025em;
+            line-height: 1.15;
+        }
+        .hero-sub {
+            margin-top: 5px;
+            font-size: 13.5px;
+            color: rgba(226, 232, 240, 0.72);
         }
 
-        .header .report-date {
-            font-size: 14px;
-            color: var(--text-secondary);
-            background: var(--card-bg);
-            padding: 8px 16px;
-            border-radius: var(--radius-sm);
-            box-shadow: var(--shadow);
+        .hero-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+        .meta-chip {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+            padding: 9px 16px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.13);
+            backdrop-filter: blur(8px);
+        }
+        .chip-label {
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: rgba(191, 210, 245, 0.75);
+        }
+        .chip-value {
+            font-size: 13.5px;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            color: #f8fafc;
+            white-space: nowrap;
         }
 
-        /* KPI Cards */
+        .theme-toggle {
+            width: 42px; height: 42px;
+            flex: none;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.07);
+            color: #e2e8f0;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: background 0.15s, transform 0.15s;
+        }
+        .theme-toggle:hover { background: rgba(255, 255, 255, 0.16); transform: translateY(-1px); }
+        .theme-toggle svg { width: 19px; height: 19px; }
+        .theme-toggle .i-sun { display: none; }
+        [data-theme="dark"] .theme-toggle .i-sun { display: block; }
+        [data-theme="dark"] .theme-toggle .i-moon { display: none; }
+
+        /* ---------- KPI cards ---------- */
         .kpi-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
             gap: 16px;
-            margin-bottom: 28px;
+            margin-bottom: 20px;
         }
-
         .kpi-card {
-            background: var(--card-bg);
+            position: relative;
+            overflow: hidden;
+            background: var(--card);
+            border: 1px solid var(--border);
             border-radius: var(--radius);
-            padding: 20px;
-            box-shadow: var(--shadow);
-            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            padding: 20px 22px 16px;
+            box-shadow: var(--shadow-md);
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s, border-color 0.2s;
+            animation: rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation-delay: var(--delay, 0s);
         }
-
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            inset: 0 0 auto 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent), transparent 85%);
+            opacity: 0.9;
+        }
+        .kpi-card::after {
+            content: '';
+            position: absolute;
+            right: -50px; top: -60px;
+            width: 180px; height: 180px;
+            border-radius: 50%;
+            background: radial-gradient(closest-side, var(--accent-soft), transparent);
+            pointer-events: none;
+        }
         .kpi-card:hover {
-            transform: translateY(-2px);
+            transform: translateY(-4px);
             box-shadow: var(--shadow-lg);
+            border-color: var(--accent-ring);
         }
-
-        .kpi-card .label {
-            font-size: 13px;
-            color: var(--text-secondary);
-            font-weight: 500;
+        .kpi-top { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+        .kpi-icon {
+            width: 36px; height: 36px;
+            border-radius: 11px;
+            display: flex; align-items: center; justify-content: center;
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+        .kpi-icon svg { width: 18px; height: 18px; }
+        .kpi-label {
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.06em;
             text-transform: uppercase;
-            letter-spacing: 0.04em;
-            margin-bottom: 8px;
+            color: var(--text-2);
         }
-
-        .kpi-card .value {
-            font-size: 28px;
-            font-weight: 700;
+        .kpi-value {
+            font-size: 32px;
+            font-weight: 750;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+            font-variant-numeric: tabular-nums;
             color: var(--text);
         }
-
-        .kpi-card .sub {
-            font-size: 12px;
-            color: var(--text-secondary);
-            margin-top: 4px;
+        .kpi-sub {
+            margin-top: 5px;
+            font-size: 12.5px;
+            color: var(--text-3);
+            font-variant-numeric: tabular-nums;
+            min-height: 19px;
+        }
+        .spark {
+            display: block;
+            width: 100%;
+            height: 38px;
+            margin-top: 12px;
+            overflow: visible;
+        }
+        .meter {
+            margin-top: 16px;
+            height: 6px;
+            border-radius: 99px;
+            background: var(--muted-bg);
+            overflow: hidden;
+        }
+        .meter-fill {
+            height: 100%;
+            width: 0;
+            border-radius: 99px;
+            background: linear-gradient(90deg, #8b5cf6, #c084fc);
+            transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .meter-note {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 6px;
+            font-size: 11.5px;
+            color: var(--text-3);
+            font-variant-numeric: tabular-nums;
         }
 
-        .kpi-card .icon-circle {
-            width: 40px; height: 40px;
-            border-radius: 10px;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 18px;
-            margin-bottom: 12px;
-        }
-
-        .icon-blue { background: #dbeafe; color: #2563eb; }
-        .icon-green { background: #d1fae5; color: #059669; }
-        .icon-amber { background: #fef3c7; color: #d97706; }
-        .icon-purple { background: #ede9fe; color: #7c3aed; }
-
-        /* Main content layout */
-        .main-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 20px;
-        }
-
+        /* ---------- Cards ---------- */
         .card {
-            background: var(--card-bg);
+            background: var(--card);
+            border: 1px solid var(--border);
             border-radius: var(--radius);
-            box-shadow: var(--shadow);
-            padding: 24px;
+            box-shadow: var(--shadow-md);
+            padding: 22px 24px;
         }
-
         .card-header {
             display: flex;
             justify-content: space-between;
-            align-items: center;
-            margin-bottom: 16px;
-            flex-wrap: wrap;
+            align-items: flex-start;
             gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
         }
-
         .card-title {
-            font-size: 16px;
-            font-weight: 600;
+            font-size: 15.5px;
+            font-weight: 650;
+            letter-spacing: -0.01em;
             color: var(--text);
         }
-
-        /* Filter bar */
-        .filter-bar {
-            display: flex;
-            gap: 12px;
-            align-items: center;
-            flex-wrap: wrap;
+        .card-sub {
+            margin-top: 2px;
+            font-size: 12.5px;
+            color: var(--text-3);
         }
 
-        .filter-bar select {
-            padding: 8px 14px;
-            border: 1px solid var(--border);
-            border-radius: var(--radius-sm);
-            font-size: 14px;
-            font-family: inherit;
-            background: var(--card-bg);
-            color: var(--text);
-            cursor: pointer;
-            transition: border-color 0.15s;
-        }
-
-        .filter-bar select:hover { border-color: var(--primary); }
-        .filter-bar select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
-
-        .filter-bar .btn {
-            padding: 8px 16px;
-            border: 1px solid var(--border);
-            border-radius: var(--radius-sm);
-            font-size: 14px;
-            font-family: inherit;
-            background: var(--card-bg);
-            color: var(--text-secondary);
-            cursor: pointer;
-            transition: all 0.15s;
-        }
-
-        .filter-bar .btn:hover { border-color: var(--primary); color: var(--primary); }
-        .filter-bar .btn.active {
-            background: var(--primary);
-            color: white;
-            border-color: var(--primary);
-        }
-
-        /* Chart container */
-        .chart-wrapper {
-            position: relative;
-            width: 100%;
-        }
-
-        .chart-wrapper.canvas-h {
-            height: 320px;
-        }
-
-        .chart-wrapper.canvas-h-tall {
-            height: 380px;
-        }
-
-        /* Data table */
-        .data-table-wrapper {
-            overflow-x: auto;
-            border-radius: var(--radius-sm);
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 14px;
-        }
-
-        thead th {
-            background: #f9fafb;
-            color: var(--text-secondary);
-            font-weight: 600;
-            font-size: 12px;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            padding: 12px 16px;
-            text-align: left;
-            border-bottom: 2px solid var(--border);
-            cursor: pointer;
-            user-select: none;
-            white-space: nowrap;
-            transition: background 0.15s;
-        }
-
-        thead th:hover { background: #f3f4f6; }
-        thead th .sort-arrow { font-size: 10px; opacity: 0.4; margin-left: 4px; }
-        thead th.sorted .sort-arrow { opacity: 1; color: var(--primary); }
-
-        tbody td {
-            padding: 11px 16px;
-            border-bottom: 1px solid #f3f4f6;
-            color: var(--text);
-        }
-
-        tbody tr:hover { background: #f9fafb; }
-        tbody tr:last-child td { border-bottom: none; }
-
-        .badge {
-            display: inline-block;
-            padding: 3px 10px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 600;
-        }
-
-        .badge-zero { background: #f3f4f6; color: #9ca3af; }
-        .badge-low { background: #dbeafe; color: #2563eb; }
-        .badge-mid { background: #fef3c7; color: #d97706; }
-        .badge-high { background: #fce7f3; color: #db2777; }
-        .badge-peak { background: #fee2e2; color: #dc2626; }
-
-        /* Pagination */
-        .pagination {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 16px;
-            margin-top: 16px;
-        }
-
-        .pagination button {
-            padding: 8px 16px;
-            border: 1px solid var(--border);
-            border-radius: var(--radius-sm);
-            background: var(--card-bg);
-            color: var(--text-secondary);
-            cursor: pointer;
-            font-size: 14px;
-            font-family: inherit;
-            transition: all 0.15s;
-        }
-
-        .pagination button:hover:not(:disabled) {
-            border-color: var(--primary);
-            color: var(--primary);
-        }
-
-        .pagination button:disabled {
-            opacity: 0.4;
-            cursor: not-allowed;
-        }
-
-        .pagination .page-info {
-            font-size: 13px;
-            color: var(--text-secondary);
-        }
-
-        /* Empty state */
-        .empty-state {
-            text-align: center;
-            padding: 48px 20px;
-            color: var(--text-secondary);
-        }
-
-        .empty-state .emoji { font-size: 48px; margin-bottom: 12px; }
-        .empty-state .msg { font-size: 15px; }
-
-        /* Two-column layout for charts */
         .charts-row {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
+            grid-template-columns: 1.25fr 1fr;
+            gap: 16px;
+            margin-bottom: 16px;
         }
-
-        @media (max-width: 900px) {
+        @media (max-width: 980px) {
             .charts-row { grid-template-columns: 1fr; }
         }
 
-        /* Tab pills */
-        .tabs {
-            display: flex;
-            gap: 4px;
-            background: #f3f4f6;
-            border-radius: var(--radius-sm);
-            padding: 4px;
-        }
+        .chart-wrapper { position: relative; width: 100%; }
+        .chart-wrapper.canvas-h { height: 290px; }
+        .chart-wrapper.canvas-h-tall { height: 330px; }
 
+        /* ---------- Segmented controls ---------- */
+        .tabs {
+            display: inline-flex;
+            gap: 2px;
+            background: var(--muted-bg);
+            border-radius: 10px;
+            padding: 3px;
+        }
         .tabs .tab {
-            padding: 8px 18px;
-            border-radius: 6px;
-            font-size: 14px;
-            font-weight: 500;
-            color: var(--text-secondary);
-            cursor: pointer;
-            transition: all 0.15s;
+            padding: 6px 14px;
+            border-radius: 8px;
             border: none;
             background: transparent;
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-2);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.15s, color 0.15s, box-shadow 0.15s;
         }
-
         .tabs .tab:hover { color: var(--text); }
-
         .tabs .tab.active {
-            background: var(--card-bg);
-            color: var(--primary);
-            box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+            background: var(--card);
+            color: var(--primary-ink);
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), 0 1px 6px -2px rgba(15, 23, 42, 0.12);
         }
+
+        /* ---------- Filter bar ---------- */
+        .filter-bar {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .select-wrap { position: relative; }
+        .select-wrap::after {
+            content: '';
+            position: absolute;
+            right: 13px; top: 50%;
+            width: 6px; height: 6px;
+            border-right: 1.6px solid var(--text-2);
+            border-bottom: 1.6px solid var(--text-2);
+            transform: translateY(-70%) rotate(45deg);
+            pointer-events: none;
+        }
+        .filter-bar select {
+            appearance: none;
+            -webkit-appearance: none;
+            padding: 7px 32px 7px 13px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 500;
+            background: var(--card);
+            color: var(--text);
+            cursor: pointer;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        .filter-bar select:hover { border-color: var(--primary); }
+        .filter-bar select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+        .filter-bar .btn {
+            padding: 7px 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 550;
+            background: var(--card);
+            color: var(--text-2);
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .filter-bar .btn:hover { border-color: var(--primary); color: var(--primary-ink); }
+        .filter-bar .btn.active {
+            background: var(--text);
+            color: var(--card);
+            border-color: var(--text);
+        }
+        .filter-bar .divider { width: 1px; height: 20px; background: var(--border); margin: 0 4px; }
+
+        .history-card .chart-wrapper { margin-bottom: 14px; padding-bottom: 2px; }
+
+        /* ---------- Time-window range slider ---------- */
+        .rs-wrap { margin-bottom: 18px; }
+        .rs-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px 14px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+        .rs-range {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex-wrap: wrap;
+            font-size: 12.5px;
+            font-weight: 650;
+            color: var(--text);
+            font-variant-numeric: tabular-nums;
+        }
+        .rs-arrow { color: var(--text-3); font-weight: 500; }
+        .rs-meta {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-3);
+            margin-left: 4px;
+            padding-left: 10px;
+            border-left: 1px solid var(--border);
+        }
+        .rs-presets {
+            display: inline-flex;
+            gap: 2px;
+            background: var(--muted-bg);
+            border-radius: 9px;
+            padding: 3px;
+        }
+        .rs-presets button {
+            padding: 4px 10px;
+            border: none;
+            background: transparent;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--text-2);
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s;
+        }
+        .rs-presets button:hover { color: var(--text); }
+        .rs-presets button.active {
+            background: var(--card);
+            color: var(--primary-ink);
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+        }
+        .rs-track {
+            position: relative;
+            height: 46px;
+            border-radius: 12px;
+            background: var(--muted-bg);
+            border: 1px solid var(--border);
+            cursor: pointer;
+            touch-action: none;
+        }
+        .rs-clip {
+            position: absolute;
+            inset: 0;
+            border-radius: 11px;
+            overflow: hidden;
+        }
+        .rs-bars {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        .rs-bars rect { fill: var(--rs-bar); }
+        .rs-dim {
+            position: absolute;
+            top: 0; bottom: 0;
+            background: var(--rs-dim);
+            pointer-events: none;
+        }
+        .rs-dim-l { left: 0; }
+        .rs-dim-r { right: 0; }
+        .rs-selection {
+            position: absolute;
+            top: 0; bottom: 0;
+            border-radius: 11px;
+            border: 1.5px solid var(--primary);
+            background: var(--primary-soft);
+            box-sizing: border-box;
+            cursor: grab;
+            z-index: 2;
+        }
+        body.rs-dragging { user-select: none; -webkit-user-select: none; }
+        body.rs-dragging .rs-selection { cursor: grabbing; }
+        .rs-handle {
+            position: absolute;
+            top: 50%;
+            width: 13px; height: 30px;
+            transform: translate(-50%, -50%);
+            border-radius: 7px;
+            background: var(--card);
+            border: 1.5px solid var(--primary);
+            box-shadow: 0 2px 7px rgba(15, 23, 42, 0.2);
+            cursor: ew-resize;
+            z-index: 3;
+            display: flex; align-items: center; justify-content: center;
+            touch-action: none;
+        }
+        .rs-handle::before {
+            content: '';
+            width: 4px; height: 11px;
+            border-left: 1.5px solid var(--primary);
+            border-right: 1.5px solid var(--primary);
+            opacity: 0.7;
+        }
+        .rs-handle:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 3px var(--primary-soft), 0 2px 7px rgba(15, 23, 42, 0.2);
+        }
+
+        /* ---------- Table ---------- */
+        .data-table-wrapper {
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            background: var(--card);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13.5px;
+            min-width: 460px;
+        }
+        thead th {
+            background: var(--card-2);
+            color: var(--text-3);
+            font-weight: 600;
+            font-size: 11px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 11px 18px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            user-select: none;
+            white-space: nowrap;
+            transition: color 0.15s;
+        }
+        thead th:hover { color: var(--text-2); }
+        thead th.num, tbody td.num { text-align: right; }
+        thead th .sort-arrow { font-size: 9px; opacity: 0.35; margin-left: 4px; display: inline-block; }
+        thead th.sorted { color: var(--text-2); }
+        thead th.sorted .sort-arrow { opacity: 1; color: var(--primary); }
+
+        tbody td {
+            padding: 11px 18px;
+            border-bottom: 1px solid var(--line);
+            color: var(--text);
+            white-space: nowrap;
+        }
+        tbody tr { transition: background 0.12s; }
+        tbody tr:hover { background: var(--hover); }
+        tbody tr:last-child td { border-bottom: none; }
+
+        .date-main { font-variant-numeric: tabular-nums; font-weight: 500; }
+        .date-dow { margin-left: 8px; font-size: 11.5px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.04em; }
+        .counter-val { font-variant-numeric: tabular-nums; color: var(--text-2); }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 11px 3px 9px;
+            border-radius: 99px;
+            font-size: 12.5px;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            line-height: 1.5;
+        }
+        .badge::before {
+            content: '';
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+            opacity: 0.85;
+        }
+        .badge-zero { background: var(--badge-zero-bg); color: var(--badge-zero-fg); }
+        .badge-low { background: var(--badge-low-bg); color: var(--badge-low-fg); }
+        .badge-mid { background: var(--badge-mid-bg); color: var(--badge-mid-fg); }
+        .badge-high { background: var(--badge-high-bg); color: var(--badge-high-fg); }
+        .badge-peak { background: var(--badge-peak-bg); color: var(--badge-peak-fg); }
+
+        /* ---------- Pagination ---------- */
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-top: 14px;
+            flex-wrap: wrap;
+        }
+        .pagination .page-info {
+            font-size: 12.5px;
+            color: var(--text-3);
+            font-variant-numeric: tabular-nums;
+        }
+        .pager { display: flex; gap: 8px; }
+        .pagination button {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 7px 13px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--card);
+            color: var(--text-2);
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 550;
+            transition: all 0.15s;
+        }
+        .pagination button:hover:not(:disabled) {
+            border-color: var(--primary);
+            color: var(--primary-ink);
+            transform: translateY(-1px);
+        }
+        .pagination button:disabled { opacity: 0.38; cursor: not-allowed; }
+        .pagination button span.chev { font-size: 15px; line-height: 1; }
+
+        /* ---------- Empty / footer ---------- */
+        .empty-state {
+            text-align: center;
+            padding: 44px 20px;
+            color: var(--text-3);
+        }
+        .empty-state .emoji { font-size: 34px; margin-bottom: 8px; opacity: 0.7; }
+        .empty-state .msg { font-size: 14px; }
 
         .footer {
-            text-align: center;
-            color: var(--text-secondary);
-            font-size: 13px;
-            margin-top: 28px;
-            padding-top: 20px;
-            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            color: var(--text-3);
+            font-size: 12px;
+            margin-top: 26px;
+            padding-top: 4px;
+        }
+        .footer .dot { width: 3px; height: 3px; border-radius: 50%; background: var(--text-3); opacity: 0.6; }
+
+        @keyframes rise {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition: none !important; }
+        }
+
+        @media (max-width: 640px) {
+            body { padding: 16px 14px 28px; }
+            .hero { padding: 22px 20px; border-radius: 22px; }
+            .hero h1 { font-size: 23px; }
+            .hero-meta { width: 100%; }
+            .meta-chip { flex: 1; min-width: 140px; }
+            .card { padding: 18px 16px; border-radius: 18px; }
+            .card-header { align-items: flex-start; flex-direction: column; }
+            .chart-wrapper.canvas-h { height: 250px; }
+            .chart-wrapper.canvas-h-tall { height: 280px; }
+            .hero-main { gap: 14px; }
+            .brand-icon { width: 48px; height: 48px; border-radius: 15px; }
         }
     </style>
 </head>
 <body>
-    <div class="header">
-        <h1><span class="icon">🖨️</span> Printer Usage Report</h1>
-        <div class="report-date">Generated: {generated_at}</div>
-    </div>
+<div class="page">
 
-    <!-- KPI Dashboard -->
-    <div class="kpi-grid" id="kpiGrid">
-        <div class="kpi-card">
-            <div class="icon-circle icon-blue">📄</div>
-            <div class="label">Total Pages (All Time)</div>
-            <div class="value" id="kpiTotalPages">—</div>
-            <div class="sub" id="kpiTotalPagesSub"></div>
+    <!-- ============ Hero ============ -->
+    <header class="hero">
+        <div class="hero-main">
+            <div class="brand-icon" aria-hidden="true">
+                <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 9V3.5A1.5 1.5 0 0 1 7.5 2h9A1.5 1.5 0 0 1 18 3.5V9"/>
+                    <path d="M6 18H4.5A2.5 2.5 0 0 1 2 15.5v-4A2.5 2.5 0 0 1 4.5 9h15a2.5 2.5 0 0 1 2.5 2.5v4a2.5 2.5 0 0 1-2.5 2.5H18"/>
+                    <rect x="6" y="14" width="12" height="8" rx="1.5"/>
+                    <path d="M18 12.5h.01"/>
+                </svg>
+            </div>
+            <div>
+                <div class="eyebrow">Printer usage report</div>
+                <h1>HP Smart Tank 51x</h1>
+                <div class="hero-sub">SNMP page counter &middot; {printer_ip} &middot; Daily telemetry</div>
+            </div>
         </div>
-        <div class="kpi-card">
-            <div class="icon-circle icon-green">📊</div>
-            <div class="label">Avg Daily Pages</div>
-            <div class="value" id="kpiAvgDaily">—</div>
-            <div class="sub" id="kpiAvgDailySub"></div>
+        <div class="hero-meta">
+            <div class="meta-chip">
+                <span class="chip-label">Reporting period</span>
+                <span class="chip-value" id="periodRange">—</span>
+            </div>
+            <div class="meta-chip">
+                <span class="chip-label">Generated</span>
+                <span class="chip-value">{generated_at}</span>
+            </div>
+            <button class="theme-toggle" id="themeToggle" type="button" title="Toggle dark mode" aria-label="Toggle dark mode">
+                <svg class="i i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>
+                </svg>
+                <svg class="i i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="4"/>
+                    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+                </svg>
+            </button>
         </div>
-        <div class="kpi-card">
-            <div class="icon-circle icon-amber">🔥</div>
-            <div class="label">Busiest Day</div>
-            <div class="value" id="kpiBusiestDay">—</div>
-            <div class="sub" id="kpiBusiestDaySub"></div>
-        </div>
-        <div class="kpi-card">
-            <div class="icon-circle icon-purple">📅</div>
-            <div class="label">Active Days</div>
-            <div class="value" id="kpiActiveDays">—</div>
-            <div class="sub" id="kpiActiveDaysSub"></div>
-        </div>
-    </div>
+    </header>
 
-    <!-- Dashboard Charts (30-day default) -->
-    <div class="charts-row" style="margin-bottom: 20px;">
+    <!-- ============ KPI Dashboard ============ -->
+    <section class="kpi-grid" id="kpiGrid">
+        <div class="kpi-card" style="--accent:#3b82f6;--accent-soft:rgba(59,130,246,.12);--accent-ring:rgba(59,130,246,.35);--delay:.06s">
+            <div class="kpi-top">
+                <div class="kpi-icon" aria-hidden="true">
+                    <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7Z"/>
+                        <path d="M14 2v5h5M9 13h6M9 17h4"/>
+                    </svg>
+                </div>
+                <div class="kpi-label">Total pages printed</div>
+            </div>
+            <div class="kpi-value" id="kpiTotalPages">—</div>
+            <div class="kpi-sub" id="kpiTotalPagesSub"></div>
+            <svg class="spark" id="sparkTotal" viewBox="0 0 100 36" preserveAspectRatio="none" aria-hidden="true"></svg>
+        </div>
+
+        <div class="kpi-card" style="--accent:#10b981;--accent-soft:rgba(16,185,129,.12);--accent-ring:rgba(16,185,129,.35);--delay:.12s">
+            <div class="kpi-top">
+                <div class="kpi-icon" aria-hidden="true">
+                    <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 3v18h18"/>
+                        <path d="M7 15l4-4 3 3 5-6"/>
+                    </svg>
+                </div>
+                <div class="kpi-label">Avg daily pages</div>
+            </div>
+            <div class="kpi-value" id="kpiAvgDaily">—</div>
+            <div class="kpi-sub" id="kpiAvgDailySub"></div>
+            <svg class="spark" id="sparkAvg" viewBox="0 0 100 36" preserveAspectRatio="none" aria-hidden="true"></svg>
+        </div>
+
+        <div class="kpi-card" style="--accent:#f59e0b;--accent-soft:rgba(245,158,11,.14);--accent-ring:rgba(245,158,11,.4);--delay:.18s">
+            <div class="kpi-top">
+                <div class="kpi-icon" aria-hidden="true">
+                    <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22c4 0 7-2.9 7-6.8 0-2.3-1.2-4.2-2.8-5.7-.5 1.4-1.4 2.2-2.4 2.6.3-2.9-.8-6.2-3.8-9.1.2 3.4-1.3 5.4-2.9 7.3C5.9 12 5 13.6 5 15.2 5 19.1 8 22 12 22Z"/>
+                    </svg>
+                </div>
+                <div class="kpi-label">Busiest day</div>
+            </div>
+            <div class="kpi-value" id="kpiBusiestDay">—</div>
+            <div class="kpi-sub" id="kpiBusiestDaySub"></div>
+            <svg class="spark" id="sparkBusiest" viewBox="0 0 100 36" preserveAspectRatio="none" aria-hidden="true"></svg>
+        </div>
+
+        <div class="kpi-card" style="--accent:#8b5cf6;--accent-soft:rgba(139,92,246,.13);--accent-ring:rgba(139,92,246,.38);--delay:.24s">
+            <div class="kpi-top">
+                <div class="kpi-icon" aria-hidden="true">
+                    <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="18" rx="2.5"/>
+                        <path d="M16 2v4M8 2v4M3 10h18M9 15.5l2 2 4-4.5"/>
+                    </svg>
+                </div>
+                <div class="kpi-label">Active days</div>
+            </div>
+            <div class="kpi-value" id="kpiActiveDays">—</div>
+            <div class="kpi-sub" id="kpiActiveDaysSub"></div>
+            <div class="meter" aria-hidden="true"><div class="meter-fill" id="activeMeter"></div></div>
+            <div class="meter-note" aria-hidden="true"><span id="meterActiveLabel"></span><span id="meterRateLabel"></span></div>
+        </div>
+    </section>
+
+    <!-- ============ Dashboard Charts ============ -->
+    <section class="charts-row">
         <div class="card">
             <div class="card-header">
-                <div class="card-title">📈 Last 30 Days — Daily Print Volume</div>
-                <div class="tabs">
-                    <button class="tab active" onclick="switchDashboardMetric('net_increase', this)">Daily Pages</button>
-                    <button class="tab" onclick="switchDashboardMetric('total_page_count', this)">Cumulative</button>
+                <div>
+                    <div class="card-title">Last 30 days</div>
+                    <div class="card-sub" id="dailyChartSub">Daily print volume</div>
+                </div>
+                <div class="tabs" role="tablist">
+                    <button class="tab active" type="button" role="tab" onclick="switchDashboardMetric('net_increase', this)">Daily pages</button>
+                    <button class="tab" type="button" role="tab" onclick="switchDashboardMetric('total_page_count', this)">Cumulative</button>
                 </div>
             </div>
             <div class="chart-wrapper canvas-h">
-                <canvas id="dashboardChart"></canvas>
+                <canvas id="dashboardChart" role="img" aria-label="Daily print volume for the last 30 days"></canvas>
             </div>
         </div>
         <div class="card">
             <div class="card-header">
-                <div class="card-title">📦 Monthly Summary</div>
+                <div>
+                    <div class="card-title">Monthly summary</div>
+                    <div class="card-sub" id="monthlyChartSub">Pages printed per month</div>
+                </div>
             </div>
             <div class="chart-wrapper canvas-h">
-                <canvas id="monthlyChart"></canvas>
+                <canvas id="monthlyChart" role="img" aria-label="Monthly printed pages for the last 12 months"></canvas>
             </div>
         </div>
-    </div>
+    </section>
 
-    <!-- Historical Data with Year/Month Filter -->
-    <div class="card" style="margin-bottom: 20px;">
+    <!-- ============ Historical Data ============ -->
+    <section class="card history-card">
         <div class="card-header">
-            <div class="card-title">🗂️ Historical Data</div>
+            <div>
+                <div class="card-title">Historical data</div>
+                <div class="card-sub" id="historySub">Explore the full usage log by year and month</div>
+            </div>
             <div class="filter-bar">
-                <select id="yearFilter" onchange="applyFilter()">
-                    <option value="all">All Years</option>
-                </select>
-                <select id="monthFilter" onchange="applyFilter()">
-                    <option value="all">All Months</option>
-                </select>
-                <button class="btn active" onclick="setViewMode('daily', this)" id="btnDaily">Daily</button>
-                <button class="btn" onclick="setViewMode('monthly', this)" id="btnMonthly">Monthly</button>
-                <button class="btn" onclick="resetFilter()">Reset</button>
+                <div class="select-wrap">
+                    <select id="yearFilter" onchange="applyFilter()" aria-label="Filter by year">
+                        <option value="all">All years</option>
+                    </select>
+                </div>
+                <div class="select-wrap">
+                    <select id="monthFilter" onchange="applyFilter()" aria-label="Filter by month">
+                        <option value="all">All months</option>
+                    </select>
+                </div>
+                <span class="divider" aria-hidden="true"></span>
+                <button class="btn active" type="button" onclick="setViewMode('daily', this)" id="btnDaily">Daily</button>
+                <button class="btn" type="button" onclick="setViewMode('monthly', this)" id="btnMonthly">Monthly</button>
+                <button class="btn" type="button" onclick="resetFilter()">Reset</button>
             </div>
         </div>
-        <div class="chart-wrapper canvas-h-tall" style="margin-bottom: 16px;">
-            <canvas id="historyChart"></canvas>
+        <div class="chart-wrapper canvas-h-tall">
+            <canvas id="historyChart" role="img" aria-label="Filtered print history chart"></canvas>
+        </div>
+        <div class="rs-wrap" id="rsWrap">
+            <div class="rs-head">
+                <div class="rs-range">
+                    <span id="rsStart">—</span>
+                    <span class="rs-arrow">→</span>
+                    <span id="rsEnd">—</span>
+                    <span class="rs-meta" id="rsMeta"></span>
+                </div>
+                <div class="rs-presets" id="rsPresets" role="group" aria-label="Window length"></div>
+            </div>
+            <div class="rs-track" id="rsTrack">
+                <div class="rs-clip">
+                    <svg class="rs-bars" id="rsBars" viewBox="0 0 1000 46" preserveAspectRatio="none" aria-hidden="true"></svg>
+                    <div class="rs-dim rs-dim-l" id="rsDimL"></div>
+                    <div class="rs-dim rs-dim-r" id="rsDimR"></div>
+                </div>
+                <div class="rs-selection" id="rsSel" aria-hidden="true"></div>
+                <div class="rs-handle rs-handle-l" id="rsHandleL" role="slider" tabindex="0" aria-label="Window start"></div>
+                <div class="rs-handle rs-handle-r" id="rsHandleR" role="slider" tabindex="0" aria-label="Window end"></div>
+            </div>
         </div>
         <div class="data-table-wrapper">
             <table>
                 <thead>
                     <tr>
                         <th onclick="sortBy('date')">Date <span class="sort-arrow">▼</span></th>
-                        <th onclick="sortBy('net_increase')">Pages Printed <span class="sort-arrow"></span></th>
-                        <th onclick="sortBy('total_page_count')">Total Counter <span class="sort-arrow"></span></th>
+                        <th class="num" onclick="sortBy('net_increase')">Pages printed <span class="sort-arrow"></span></th>
+                        <th class="num" onclick="sortBy('total_page_count')">Total counter <span class="sort-arrow"></span></th>
                     </tr>
                 </thead>
                 <tbody id="dataTableBody"></tbody>
             </table>
         </div>
         <div class="pagination">
-            <button onclick="changePage('prev')" id="prevBtn">&lt; Previous</button>
             <span class="page-info" id="pageInfo"></span>
-            <button onclick="changePage('next')" id="nextBtn">Next &gt;</button>
+            <div class="pager">
+                <button type="button" onclick="changePage('prev')" id="prevBtn"><span class="chev">&lsaquo;</span> Previous</button>
+                <button type="button" onclick="changePage('next')" id="nextBtn">Next <span class="chev">&rsaquo;</span></button>
+            </div>
         </div>
-    </div>
+    </section>
 
     <div class="footer">
-        Printer Usage Monitoring System &middot; Data stored in SQLite (WAL mode) with automatic backups
+        <span>Printer Usage Monitoring System</span>
+        <span class="dot"></span>
+        <span>Data stored in SQLite (WAL mode) with automatic backups</span>
     </div>
+</div>
 
-    <script>
-        const rawData = {chart_data};
-        const summary = {summary_data};
+<!--CHART_JS-->
 
-        // --- State ---
-        let viewMode = 'daily';
-        let sortColumn = 'date';
-        let sortDir = 'asc';
-        let currentPage = 1;
-        const rowsPerPage = 15;
-        let dashboardMetric = 'net_increase';
+<script>
+    const rawData = {chart_data};
+    const summary = {summary_data};
+
+    // --- State ---
+    let viewMode = 'daily';
+    let sortColumn = 'date';
+    let sortDir = 'asc';
+    let currentPage = 1;
+    const rowsPerPage = 15;
+    let dashboardMetric = 'net_increase';
         let historyChart = null;
         let dashboardChart = null;
         let monthlyChart = null;
 
-        // --- Initialize KPI ---
-        function initKPI() {
-            document.getElementById('kpiTotalPages').textContent = summary.total_pages.toLocaleString();
-            document.getElementById('kpiTotalPagesSub').textContent = `Since ${summary.first_date}`;
+        // --- Historical series & time window ---
+        // `series` is the full filtered series (chronological); winStart/winEnd are
+        // inclusive indices into it. The chart/table render only that window.
+        let series = [];
+        let winStart = 0;
+        let winEnd = -1;
+        let histView = [];
+        const MIN_SPAN = 3;
+        const DEFAULT_WINDOW = { daily: 90, monthly: 12 };
 
-            document.getElementById('kpiAvgDaily').textContent = summary.avg_daily.toFixed(1);
-            document.getElementById('kpiAvgDailySub').textContent = `Across ${summary.total_days} days`;
-
-            document.getElementById('kpiBusiestDay').textContent = summary.busiest_day_count.toLocaleString();
-            document.getElementById('kpiBusiestDaySub').textContent = summary.busiest_day_date;
-
-            document.getElementById('kpiActiveDays').textContent = summary.active_days;
-            document.getElementById('kpiActiveDaysSub').textContent = `${summary.total_days - summary.active_days} idle days`;
+    // --- Theme ---
+    const THEME_KEY = 'printer-report-theme';
+    function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        try { localStorage.setItem(THEME_KEY, theme); } catch (e) { /* ignore */ }
+    }
+    function initTheme() {
+        let stored = null;
+        try { stored = localStorage.getItem(THEME_KEY); } catch (e) { /* ignore */ }
+        if (!stored) {
+            stored = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         }
-
-        // --- Initialize Filters ---
-        function initFilters() {
-            const years = [...new Set(rawData.map(d => d.date.substring(0, 4)))].sort().reverse();
-            const yearSel = document.getElementById('yearFilter');
-            years.forEach(y => {
-                const opt = document.createElement('option');
-                opt.value = y;
-                opt.textContent = y;
-                yearSel.appendChild(opt);
-            });
-        }
-
-        // --- Data helpers ---
-        function getFilteredData() {
-            const yearVal = document.getElementById('yearFilter').value;
-            const monthVal = document.getElementById('monthFilter').value;
-
-            let filtered = rawData.filter(d => {
-                if (yearVal !== 'all' && !d.date.startsWith(yearVal)) return false;
-                if (monthVal !== 'all' && d.date.substring(5, 7) !== monthVal) return false;
-                return true;
-            });
-
-            // Update month filter based on year
-            updateMonthFilter(yearVal);
-
-            if (viewMode === 'monthly') {
-                return aggregateMonthly(filtered);
-            }
-            return filtered;
-        }
-
-        function updateMonthFilter(yearVal) {
-            const monthSel = document.getElementById('monthFilter');
-            const currentMonth = monthSel.value;
-            const months = new Set();
-            rawData.forEach(d => {
-                if (yearVal === 'all' || d.date.startsWith(yearVal)) {
-                    months.add(d.date.substring(5, 7));
-                }
-            });
-            const sorted = [...months].sort();
-            monthSel.innerHTML = '<option value="all">All Months</option>';
-            sorted.forEach(m => {
-                const opt = document.createElement('option');
-                opt.value = m;
-                const date = new Date(2000, parseInt(m) - 1, 1);
-                opt.textContent = date.toLocaleString('en', { month: 'long' });
-                if (m === currentMonth) opt.selected = true;
-                monthSel.appendChild(opt);
-            });
-        }
-
-        function aggregateMonthly(data) {
-            const agg = {};
-            data.forEach(item => {
-                const key = item.date.substring(0, 7);
-                if (!agg[key]) {
-                    agg[key] = { date: key, net_increase: 0, total_page_count: 0 };
-                }
-                agg[key].net_increase += item.net_increase;
-                agg[key].total_page_count = item.total_page_count;
-            });
-            return Object.values(agg).sort((a, b) => a.date.localeCompare(b.date));
-        }
-
-        // --- Chart rendering ---
-        function renderDashboardChart() {
-            const last30 = rawData.slice(-30);
-            const labels = last30.map(d => d.date.substring(5));
-            const values = last30.map(d => d[dashboardMetric]);
-
-            if (dashboardChart) dashboardChart.destroy();
-
-            const ctx = document.getElementById('dashboardChart').getContext('2d');
-            const isCumulative = dashboardMetric === 'total_page_count';
-
-            dashboardChart = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: labels,
-                    datasets: [{
-                        label: isCumulative ? 'Cumulative Total' : 'Pages Printed',
-                        data: values,
-                        backgroundColor: isCumulative
-                            ? 'rgba(139, 92, 246, 0.7)'
-                            : 'rgba(59, 130, 246, 0.7)',
-                        borderColor: isCumulative
-                            ? 'rgba(139, 92, 246, 1)'
-                            : 'rgba(59, 130, 246, 1)',
-                        borderWidth: 1,
-                        borderRadius: 4
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            backgroundColor: '#1a1a2e',
-                            padding: 12,
-                            borderRadius: 8,
-                            titleFont: { size: 13 },
-                            bodyFont: { size: 13 }
-                        }
-                    },
-                    scales: {
-                        y: { beginAtZero: true, grid: { color: '#f3f4f6' } },
-                        x: { grid: { display: false }, ticks: { maxRotation: 45, minRotation: 45, font: { size: 11 } } }
-                    }
-                }
-            });
-        }
-
-        function renderMonthlyChart() {
-            const monthly = aggregateMonthly(rawData).slice(-12);
-            const labels = monthly.map(d => {
-                const [y, m] = d.date.split('-');
-                return new Date(y, m - 1).toLocaleString('en', { month: 'short', year: '2-digit' });
-            });
-
-            if (monthlyChart) monthlyChart.destroy();
-
-            const ctx = document.getElementById('monthlyChart').getContext('2d');
-            monthlyChart = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: labels,
-                    datasets: [{
-                        label: 'Monthly Pages',
-                        data: monthly.map(d => d.net_increase),
-                        backgroundColor: 'rgba(16, 185, 129, 0.7)',
-                        borderColor: 'rgba(16, 185, 129, 1)',
-                        borderWidth: 1,
-                        borderRadius: 4
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            backgroundColor: '#1a1a2e',
-                            padding: 12,
-                            borderRadius: 8
-                        }
-                    },
-                    scales: {
-                        y: { beginAtZero: true, grid: { color: '#f3f4f6' } },
-                        x: { grid: { display: false } }
-                    }
-                }
-            });
-        }
-
-        function renderHistoryChart() {
-            const data = getFilteredData();
-            if (data.length === 0) {
-                if (historyChart) { historyChart.destroy(); historyChart = null; }
-                return;
-            }
-
-            const labels = data.map(d => {
-                if (viewMode === 'monthly') {
-                    const [y, m] = d.date.split('-');
-                    return new Date(y, m - 1).toLocaleString('en', { month: 'short', year: '2-digit' });
-                }
-                return d.date.substring(5);
-            });
-
-            if (historyChart) historyChart.destroy();
-
-            const ctx = document.getElementById('historyChart').getContext('2d');
-            historyChart = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: labels,
-                    datasets: [{
-                        label: 'Pages Printed',
-                        data: data.map(d => d.net_increase),
-                        backgroundColor: 'rgba(59, 130, 246, 0.6)',
-                        borderColor: 'rgba(59, 130, 246, 1)',
-                        borderWidth: 1,
-                        borderRadius: 4
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            backgroundColor: '#1a1a2e',
-                            padding: 12,
-                            borderRadius: 8,
-                            callbacks: {
-                                title: function(ctx) {
-                                    return data[ctx[0].dataIndex].date;
-                                }
-                            }
-                        }
-                    },
-                    scales: {
-                        y: { beginAtZero: true, grid: { color: '#f3f4f6' } },
-                        x: { grid: { display: false }, ticks: { font: { size: 11 } } }
-                    }
-                }
-            });
-        }
-
-        // --- Table rendering ---
-        function getSortedData() {
-            const data = getFilteredData();
-            return data.sort((a, b) => {
-                let valA = a[sortColumn];
-                let valB = b[sortColumn];
-                if (typeof valA === 'string') {
-                    return sortDir === 'asc' ? valA.localeCompare(valB) : valB.localeCompare(valA);
-                }
-                return sortDir === 'asc' ? valA - valB : valB - valA;
-            });
-        }
-
-        function getBadgeClass(val) {
-            if (val === 0) return 'badge-zero';
-            if (val < 10) return 'badge-low';
-            if (val < 30) return 'badge-mid';
-            if (val < 80) return 'badge-high';
-            return 'badge-peak';
-        }
-
-        function renderTable() {
-            const data = getSortedData();
-            const tbody = document.getElementById('dataTableBody');
-            const totalPages = Math.ceil(data.length / rowsPerPage);
-
-            if (currentPage > totalPages) currentPage = 1;
-            if (currentPage < 1) currentPage = 1;
-
-            const start = (currentPage - 1) * rowsPerPage;
-            const pageData = data.slice(start, start + rowsPerPage);
-
-            if (data.length === 0) {
-                tbody.innerHTML = `
-                    <tr><td colspan="3">
-                        <div class="empty-state">
-                            <div class="emoji">📭</div>
-                            <div class="msg">No data for the selected filter</div>
-                        </div>
-                    </td></tr>`;
-                document.getElementById('pageInfo').textContent = '';
-                document.getElementById('prevBtn').disabled = true;
-                document.getElementById('nextBtn').disabled = true;
-                return;
-            }
-
-            tbody.innerHTML = pageData.map(item => `
-                <tr>
-                    <td>${item.date}</td>
-                    <td><span class="badge ${getBadgeClass(item.net_increase)}">${item.net_increase}</span></td>
-                    <td>${item.total_page_count.toLocaleString()}</td>
-                </tr>
-            `).join('');
-
-            document.getElementById('pageInfo').textContent = `Page ${currentPage} of ${totalPages} (${data.length} records)`;
-            document.getElementById('prevBtn').disabled = currentPage === 1;
-            document.getElementById('nextBtn').disabled = currentPage === totalPages;
-
-            // Update sort indicators
-            document.querySelectorAll('thead th').forEach(th => {
-                th.classList.remove('sorted');
-                th.querySelector('.sort-arrow').textContent = '';
-            });
-            const thIdx = sortColumn === 'date' ? 0 : sortColumn === 'net_increase' ? 1 : 2;
-            const ths = document.querySelectorAll('thead th');
-            ths[thIdx].classList.add('sorted');
-            ths[thIdx].querySelector('.sort-arrow').textContent = sortDir === 'asc' ? '▲' : '▼';
-        }
-
-        // --- Event handlers ---
-        function switchDashboardMetric(metric, btn) {
-            dashboardMetric = metric;
-            document.querySelectorAll('.card-header .tabs .tab').forEach(t => t.classList.remove('active'));
-            btn.classList.add('active');
-            renderDashboardChart();
-        }
-
-        function setViewMode(mode, btn) {
-            viewMode = mode;
-            document.getElementById('btnDaily').classList.remove('active');
-            document.getElementById('btnMonthly').classList.remove('active');
-            btn.classList.add('active');
-            currentPage = 1;
-            renderHistoryChart();
-            renderTable();
-        }
-
-        function applyFilter() {
-            currentPage = 1;
-            renderHistoryChart();
-            renderTable();
-        }
-
-        function resetFilter() {
-            document.getElementById('yearFilter').value = 'all';
-            document.getElementById('monthFilter').innerHTML = '<option value="all">All Months</option>';
-            document.getElementById('monthFilter').value = 'all';
-            currentPage = 1;
-            renderHistoryChart();
-            renderTable();
-        }
-
-        function sortBy(col) {
-            if (sortColumn === col) {
-                sortDir = sortDir === 'asc' ? 'desc' : 'asc';
-            } else {
-                sortColumn = col;
-                sortDir = 'asc';
-            }
-            renderTable();
-        }
-
-        function changePage(dir) {
-            const data = getSortedData();
-            const totalPages = Math.ceil(data.length / rowsPerPage);
-            if (dir === 'prev' && currentPage > 1) currentPage--;
-            else if (dir === 'next' && currentPage < totalPages) currentPage++;
-            renderTable();
-        }
-
-        // --- Initialize ---
-        initKPI();
-        initFilters();
+        document.documentElement.setAttribute('data-theme', stored);
+    }
+    function toggleTheme() {
+        const cur = document.documentElement.getAttribute('data-theme');
+        applyTheme(cur === 'dark' ? 'light' : 'dark');
         renderDashboardChart();
         renderMonthlyChart();
         renderHistoryChart();
+    }
+
+    // --- Chart palette (read from CSS variables so it follows the theme) ---
+    function palette() {
+        const s = getComputedStyle(document.documentElement);
+        const v = n => s.getPropertyValue(n).trim();
+        return {
+            grid: v('--chart-grid'),
+            tick: v('--chart-tick'),
+            tooltipBg: v('--tooltip-bg'),
+            tooltipText: v('--tooltip-text'),
+            text: v('--text-2'),
+            surface: v('--card'),
+            blue: '#4f8ef7',
+            blueDeep: '#3b6fe0',
+            violet: '#8b5cf6',
+            green: '#10b981',
+            greenDeep: '#059669',
+            amber: '#f59e0b'
+        };
+    }
+
+    function baseTooltip(p) {
+        return {
+            backgroundColor: p.tooltipBg,
+            titleColor: p.tooltipText,
+            bodyColor: p.tooltipText,
+            padding: 12,
+            cornerRadius: 10,
+            displayColors: false,
+            titleFont: { size: 12.5, weight: '600' },
+            bodyFont: { size: 12.5, weight: '500' },
+            caretPadding: 8
+        };
+    }
+
+    function baseScales(p, opts) {
+        const o = opts || {};
+        return {
+            x: {
+                grid: { display: false },
+                border: { display: false },
+                ticks: {
+                    color: p.tick,
+                    font: { size: 11 },
+                    maxRotation: o.rotate || 0,
+                    autoSkipPadding: 14,
+                    autoSkip: true,
+                    maxTicksLimit: o.xTicks || 12
+                }
+            },
+            y: {
+                beginAtZero: true,
+                border: { display: false },
+                grid: { color: p.grid, drawTicks: false },
+                ticks: {
+                    color: p.tick,
+                    font: { size: 11 },
+                    padding: 10,
+                    maxTicksLimit: o.ticks || 5,
+                    callback: v => Number(v).toLocaleString()
+                }
+            }
+        };
+    }
+
+    function verticalGradient(c, hex, fade) {
+        const { ctx, chartArea } = c.chart;
+        if (!chartArea) return hex;
+        const g = ctx.createLinearGradient(0, chartArea.bottom, 0, chartArea.top);
+        g.addColorStop(0, hexToRgba(hex, fade));
+        g.addColorStop(1, hex);
+        return g;
+    }
+    function hexToRgba(hex, a) {
+        const h = hex.replace('#', '');
+        const n = parseInt(h.length === 3 ? h.split('').map(x => x + x).join('') : h, 16);
+        return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
+    }
+
+    // --- Sparklines ---
+    function renderSparkline(el, values, color) {
+        if (!el || !values || values.length < 2) return;
+        const w = 100, h = 36, pad = 4;
+        const min = Math.min(...values), max = Math.max(...values);
+        const span = (max - min) || 1;
+        const pts = values.map((v, i) => [
+            (i / (values.length - 1)) * w,
+            h - pad - ((v - min) / span) * (h - pad * 2)
+        ]);
+        const line = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+        const area = `${line} L${w},${h} L0,${h} Z`;
+        const gid = 'grad-' + el.id;
+        el.innerHTML =
+            `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1">` +
+            `<stop offset="0" stop-color="${color}" stop-opacity="0.30"/>` +
+            `<stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>` +
+            `<path d="${area}" fill="url(#${gid})"/>` +
+            `<path d="${line}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/>`;
+    }
+
+    function initSparklines() {
+        if (!rawData.length) return;
+        const last30 = rawData.slice(-30);
+        renderSparkline(document.getElementById('sparkTotal'), last30.map(d => d.total_page_count), '#3b82f6');
+        renderSparkline(document.getElementById('sparkAvg'), rawData.slice(-14).map(d => d.net_increase), '#10b981');
+        renderSparkline(document.getElementById('sparkBusiest'), last30.map(d => d.net_increase), '#f59e0b');
+    }
+
+    // --- Initialize KPI ---
+    function initKPI() {
+        document.getElementById('kpiTotalPages').textContent = summary.total_pages.toLocaleString();
+        document.getElementById('kpiTotalPagesSub').textContent = `Since ${summary.first_date}`;
+
+        document.getElementById('kpiAvgDaily').textContent = summary.avg_daily.toFixed(1);
+        document.getElementById('kpiAvgDailySub').textContent = `Across ${summary.total_days} days`;
+
+        document.getElementById('kpiBusiestDay').textContent = summary.busiest_day_count.toLocaleString();
+        document.getElementById('kpiBusiestDaySub').textContent = summary.busiest_day_date;
+
+        document.getElementById('kpiActiveDays').textContent = summary.active_days;
+        const idle = summary.total_days - summary.active_days;
+        document.getElementById('kpiActiveDaysSub').textContent = `${idle} idle ${idle === 1 ? 'day' : 'days'}`;
+
+        const rate = summary.total_days > 0 ? (summary.active_days / summary.total_days) * 100 : 0;
+        const meter = document.getElementById('activeMeter');
+        if (meter) requestAnimationFrame(() => { meter.style.width = rate.toFixed(1) + '%'; });
+        document.getElementById('meterActiveLabel').textContent = `${summary.active_days} active / ${summary.total_days} days`;
+        document.getElementById('meterRateLabel').textContent = `${rate.toFixed(0)}%`;
+
+        if (rawData.length) {
+            document.getElementById('periodRange').textContent =
+                `${rawData[0].date}  →  ${rawData[rawData.length - 1].date}`;
+        }
+    }
+
+    // --- Initialize Filters ---
+    function initFilters() {
+        const years = [...new Set(rawData.map(d => d.date.substring(0, 4)))].sort().reverse();
+        const yearSel = document.getElementById('yearFilter');
+        years.forEach(y => {
+            const opt = document.createElement('option');
+            opt.value = y;
+            opt.textContent = y;
+            yearSel.appendChild(opt);
+        });
+    }
+
+    // --- Data helpers ---
+    // Full filtered series for the current year/month filter and view mode.
+    function computeSeries() {
+        const yearVal = document.getElementById('yearFilter').value;
+        const monthVal = document.getElementById('monthFilter').value;
+
+        const filtered = rawData.filter(d => {
+            if (yearVal !== 'all' && !d.date.startsWith(yearVal)) return false;
+            if (monthVal !== 'all' && d.date.substring(5, 7) !== monthVal) return false;
+            return true;
+        });
+
+        // Update month filter based on year
+        updateMonthFilter(yearVal);
+
+        if (viewMode === 'monthly') {
+            return aggregateMonthly(filtered);
+        }
+        return filtered;
+    }
+
+    function unitName(n) {
+        const u = viewMode === 'monthly' ? 'month' : 'day';
+        return n === 1 ? u : u + 's';
+    }
+
+    function defaultWindow(n) {
+        const span = Math.min(n, DEFAULT_WINDOW[viewMode] || 90);
+        return { start: n - span, end: n - 1 };
+    }
+
+    // Recompute the full series; optionally reset the window to the default width.
+    function syncSeries(resetWindow) {
+        series = computeSeries();
+        const n = series.length;
+        if (!n) { winStart = 0; winEnd = -1; return; }
+        if (resetWindow || winEnd < winStart || winEnd >= n || winStart >= n) {
+            const d = defaultWindow(n);
+            winStart = d.start;
+            winEnd = d.end;
+        }
+    }
+
+    function windowData() {
+        if (!series.length || winEnd < winStart) return [];
+        return series.slice(winStart, winEnd + 1);
+    }
+
+    function updateMonthFilter(yearVal) {
+        const monthSel = document.getElementById('monthFilter');
+        const currentMonth = monthSel.value;
+        const months = new Set();
+        rawData.forEach(d => {
+            if (yearVal === 'all' || d.date.startsWith(yearVal)) {
+                months.add(d.date.substring(5, 7));
+            }
+        });
+        const sorted = [...months].sort();
+        monthSel.innerHTML = '<option value="all">All months</option>';
+        sorted.forEach(m => {
+            const opt = document.createElement('option');
+            opt.value = m;
+            const date = new Date(2000, parseInt(m) - 1, 1);
+            opt.textContent = date.toLocaleString('en', { month: 'long' });
+            if (m === currentMonth) opt.selected = true;
+            monthSel.appendChild(opt);
+        });
+    }
+
+    function aggregateMonthly(data) {
+        const agg = {};
+        data.forEach(item => {
+            const key = item.date.substring(0, 7);
+            if (!agg[key]) {
+                agg[key] = { date: key, net_increase: 0, total_page_count: 0 };
+            }
+            agg[key].net_increase += item.net_increase;
+            agg[key].total_page_count = item.total_page_count;
+        });
+        return Object.values(agg).sort((a, b) => a.date.localeCompare(b.date));
+    }
+
+    // --- Chart rendering ---
+    function renderDashboardChart() {
+        const p = palette();
+        const last30 = rawData.slice(-30);
+        const labels = last30.map(d => d.date.substring(5));
+        const isCumulative = dashboardMetric === 'total_page_count';
+        const values = last30.map(d => d[dashboardMetric]);
+
+        if (dashboardChart) dashboardChart.destroy();
+
+        const sub = document.getElementById('dailyChartSub');
+        if (sub) sub.textContent = isCumulative ? 'Cumulative page counter' : 'Pages printed per day';
+
+        const ctx = document.getElementById('dashboardChart').getContext('2d');
+        const accent = isCumulative ? p.violet : p.blue;
+
+        const dataset = isCumulative ? {
+            label: 'Cumulative total',
+            data: values,
+            type: 'line',
+            borderColor: accent,
+            borderWidth: 2.5,
+            tension: 0.35,
+            fill: true,
+            pointRadius: 0,
+            pointHoverRadius: 4,
+            pointHoverBackgroundColor: accent,
+            pointHoverBorderColor: p.surface,
+            pointHoverBorderWidth: 2,
+            backgroundColor: c => {
+                const { ctx: cx, chartArea } = c.chart;
+                if (!chartArea) return hexToRgba(accent, 0.15);
+                const g = cx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+                g.addColorStop(0, hexToRgba(accent, 0.28));
+                g.addColorStop(1, hexToRgba(accent, 0.0));
+                return g;
+            }
+        } : {
+            label: 'Pages printed',
+            data: values,
+            type: 'bar',
+            backgroundColor: c => verticalGradient(c, accent, 0.35),
+            hoverBackgroundColor: p.blueDeep,
+            borderRadius: 5,
+            borderSkipped: false,
+            maxBarThickness: 18
+        };
+
+        dashboardChart = new Chart(ctx, {
+            data: { labels: labels, datasets: [dataset] },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: { duration: 600, easing: 'easeOutQuart' },
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: Object.assign(baseTooltip(p), {
+                        callbacks: {
+                            title: items => last30[items[0].dataIndex].date,
+                            label: item => (isCumulative ? 'Total counter: ' : 'Pages printed: ') + Number(item.parsed.y).toLocaleString()
+                        }
+                    })
+                },
+                scales: baseScales(p, { rotate: 0, ticks: 5 })
+            }
+        });
+    }
+
+    function renderMonthlyChart() {
+        const p = palette();
+        const monthly = aggregateMonthly(rawData).slice(-12);
+        const labels = monthly.map(d => {
+            const [y, m] = d.date.split('-');
+            return new Date(y, m - 1).toLocaleString('en', { month: 'short', year: '2-digit' });
+        });
+
+        if (monthlyChart) monthlyChart.destroy();
+
+        const ctx = document.getElementById('monthlyChart').getContext('2d');
+        const sub = document.getElementById('monthlyChartSub');
+        if (sub && monthly.length) {
+            const maxMonth = monthly.reduce((a, b) => (b.net_increase > a.net_increase ? b : a));
+            sub.textContent = `Pages per month · peak ${maxMonth.date} (${maxMonth.net_increase.toLocaleString()})`;
+        }
+
+        monthlyChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Monthly pages',
+                    data: monthly.map(d => d.net_increase),
+                    backgroundColor: c => verticalGradient(c, p.green, 0.30),
+                    hoverBackgroundColor: p.greenDeep,
+                    borderRadius: 6,
+                    borderSkipped: false,
+                    maxBarThickness: 26
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: { duration: 600, easing: 'easeOutQuart' },
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: Object.assign(baseTooltip(p), {
+                        callbacks: {
+                            title: items => monthly[items[0].dataIndex].date,
+                            label: item => 'Pages printed: ' + Number(item.parsed.y).toLocaleString()
+                        }
+                    })
+                },
+                scales: baseScales(p, { ticks: 4 })
+            }
+        });
+    }
+
+    function historyLabels(data) {
+        const multiYear = data.length > 1 && data[0].date.substring(0, 4) !== data[data.length - 1].date.substring(0, 4);
+        return data.map(d => {
+            if (viewMode === 'monthly') {
+                const [y, m] = d.date.split('-');
+                return new Date(y, m - 1).toLocaleString('en', { month: 'short', year: '2-digit' });
+            }
+            return multiYear ? d.date.substring(2) : d.date.substring(5);
+        });
+    }
+
+    function renderHistoryChart() {
+        const p = palette();
+        const sub = document.getElementById('historySub');
+
+        if (!series.length) {
+            if (historyChart) { historyChart.destroy(); historyChart = null; }
+            histView = [];
+            if (sub) sub.textContent = 'No data for the selected filter';
+            return;
+        }
+
+        const fullTotal = series.reduce((s, d) => s + d.net_increase, 0);
+        if (sub) sub.textContent = `${series.length} ${unitName(series.length)} · ${fullTotal.toLocaleString()} pages in range`;
+
+        const data = windowData();
+        histView = data;
+        const labels = historyLabels(data);
+
+        if (historyChart) historyChart.destroy();
+
+        const ctx = document.getElementById('historyChart').getContext('2d');
+        const dense = data.length > 40 || viewMode === 'monthly';
+        historyChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Pages printed',
+                    data: data.map(d => d.net_increase),
+                    backgroundColor: c => verticalGradient(c, viewMode === 'monthly' ? p.violet : p.blue, 0.32),
+                    hoverBackgroundColor: viewMode === 'monthly' ? '#7c4ddb' : p.blueDeep,
+                    borderRadius: dense ? 3 : 5,
+                    borderSkipped: false,
+                    maxBarThickness: dense ? 16 : 26
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: { duration: 450, easing: 'easeOutQuart' },
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: Object.assign(baseTooltip(p), {
+                        callbacks: {
+                            title: items => (histView[items[0].dataIndex] || {}).date || '',
+                            label: item => 'Pages printed: ' + Number(item.parsed.y).toLocaleString(),
+                            afterLabel: item => viewMode === 'monthly'
+                                ? ''
+                                : 'Counter: ' + (histView[item.dataIndex] ? histView[item.dataIndex].total_page_count.toLocaleString() : '')
+                        }
+                    })
+                },
+                scales: baseScales(p, { ticks: 5, xTicks: 10 })
+            }
+        });
+    }
+
+    // --- Time-window slider ---
+    function presetList() {
+        return viewMode === 'monthly'
+            ? [{ label: '6M', span: 6 }, { label: '12M', span: 12 }, { label: 'All', span: Infinity }]
+            : [{ label: '30D', span: 30 }, { label: '90D', span: 90 }, { label: '1Y', span: 365 }, { label: 'All', span: Infinity }];
+    }
+
+    function renderSlider() {
+        const wrap = document.getElementById('rsWrap');
+        const n = series.length;
+        if (!n) { wrap.style.display = 'none'; return; }
+        wrap.style.display = '';
+
+        // Mini overview bars: one per data point, bottom-aligned.
+        const W = 1000, H = 46;
+        const max = Math.max(1, ...series.map(d => d.net_increase));
+        const bw = W / n;
+        const ratio = bw > 8 ? 0.3 : bw > 4 ? 0.22 : bw > 2 ? 0.14 : 0;
+        const gap = bw * ratio;
+        const rw = Math.max(0.6, bw - gap);
+        let rects = '';
+        for (let i = 0; i < n; i++) {
+            const v = series[i].net_increase;
+            const h = v > 0 ? Math.max(2.5, (v / max) * (H - 10)) : 1.6;
+            const rx = Math.min(rw * 0.25, h * 0.5, 2);
+            rects += `<rect x="${(i * bw + gap / 2).toFixed(2)}" y="${(H - h).toFixed(2)}" width="${rw.toFixed(2)}" height="${h.toFixed(2)}" rx="${rx.toFixed(2)}"/>`;
+        }
+        document.getElementById('rsBars').innerHTML = rects;
+
+        // Preset buttons (rebuilt per view mode)
+        const presets = document.getElementById('rsPresets');
+        presets.innerHTML = presetList().map(pr =>
+            `<button type="button" data-span="${pr.span}" onclick="applyPreset(${pr.span})">${pr.label}</button>`
+        ).join('');
+
+        positionSliderUI();
+        updateWindowLabels();
+    }
+
+    function positionSliderUI() {
+        const n = series.length;
+        if (!n) return;
+        const leftPct = (winStart / n) * 100;
+        const rightPct = ((winEnd + 1) / n) * 100;
+        const sel = document.getElementById('rsSel');
+        sel.style.left = leftPct + '%';
+        sel.style.width = (rightPct - leftPct) + '%';
+        document.getElementById('rsHandleL').style.left = leftPct + '%';
+        document.getElementById('rsHandleR').style.left = rightPct + '%';
+        document.getElementById('rsDimL').style.width = leftPct + '%';
+        document.getElementById('rsDimR').style.width = (100 - rightPct) + '%';
+    }
+
+    function updateWindowLabels() {
+        const n = series.length;
+        if (!n) return;
+        const span = winEnd - winStart + 1;
+        const s = series[winStart], e = series[winEnd];
+        const pages = windowData().reduce((a, d) => a + d.net_increase, 0);
+        document.getElementById('rsStart').textContent = s.date;
+        document.getElementById('rsEnd').textContent = e.date;
+        document.getElementById('rsMeta').textContent =
+            `${span} of ${n} ${unitName(n)} · ${pages.toLocaleString()} pages`;
+
+        const hl = document.getElementById('rsHandleL');
+        const hr = document.getElementById('rsHandleR');
+        hl.setAttribute('aria-valuemin', '0');
+        hl.setAttribute('aria-valuemax', String(n - 1));
+        hl.setAttribute('aria-valuenow', String(winStart));
+        hl.setAttribute('aria-valuetext', s.date);
+        hr.setAttribute('aria-valuemin', '0');
+        hr.setAttribute('aria-valuemax', String(n - 1));
+        hr.setAttribute('aria-valuenow', String(winEnd));
+        hr.setAttribute('aria-valuetext', e.date);
+
+        document.querySelectorAll('#rsPresets button').forEach(btn => {
+            const ps = Number(btn.dataset.span);
+            const active = ps === Infinity ? span === n : (span === ps && span !== n);
+            btn.classList.toggle('active', active);
+        });
+    }
+
+    // Lightweight refresh used while dragging / nudging / applying presets:
+    // updates the existing chart in place instead of recreating it.
+    function updateHistoryView() {
+        const data = windowData();
+        histView = data;
+        if (historyChart) {
+            historyChart.data.labels = historyLabels(data);
+            historyChart.data.datasets[0].data = data.map(d => d.net_increase);
+            historyChart.update('none');
+        }
+        positionSliderUI();
+        updateWindowLabels();
         renderTable();
-    </script>
+    }
+
+    function applyPreset(span) {
+        const n = series.length;
+        if (!n) return;
+        let s, t;
+        if (!isFinite(span) || span >= n) {
+            s = 0; t = n - 1;
+        } else {
+            // Anchor at the current right edge, shift left if it would underflow.
+            t = winEnd;
+            s = t - span + 1;
+            if (s < 0) { s = 0; t = span - 1; }
+            if (t > n - 1) { t = n - 1; s = t - span + 1; }
+        }
+        winStart = s;
+        winEnd = t;
+        updateHistoryView();
+    }
+
+    function initSlider() {
+        const track = document.getElementById('rsTrack');
+        const sel = document.getElementById('rsSel');
+        const handleL = document.getElementById('rsHandleL');
+        const handleR = document.getElementById('rsHandleR');
+        if (!track) return;
+
+        let drag = null;
+
+        function begin(mode, e) {
+            if (!series.length) return;
+            const rect = track.getBoundingClientRect();
+            drag = { mode, startX: e.clientX, width: rect.width, s0: winStart, e0: winEnd };
+            document.body.classList.add('rs-dragging');
+        }
+
+        function onMove(e) {
+            if (!drag) return;
+            const n = series.length;
+            const minS = Math.min(MIN_SPAN, n);
+            const delta = Math.round(((e.clientX - drag.startX) / drag.width) * n);
+            let s = winStart, t = winEnd;
+            if (drag.mode === 'left') {
+                s = Math.min(Math.max(0, drag.s0 + delta), drag.e0 - minS + 1);
+                t = drag.e0;
+            } else if (drag.mode === 'right') {
+                s = drag.s0;
+                t = Math.max(Math.min(n - 1, drag.e0 + delta), drag.s0 + minS - 1);
+            } else {
+                const span = drag.e0 - drag.s0;
+                s = Math.min(Math.max(0, drag.s0 + delta), n - 1 - span);
+                t = s + span;
+            }
+            if (s !== winStart || t !== winEnd) {
+                winStart = s;
+                winEnd = t;
+                updateHistoryView();
+            }
+        }
+
+        function end() {
+            if (!drag) return;
+            drag = null;
+            document.body.classList.remove('rs-dragging');
+        }
+
+        function pointerDown(el, mode, e) {
+            e.preventDefault();
+            e.stopPropagation();
+            begin(mode, e);
+            if (el.setPointerCapture) {
+                try { el.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+            }
+        }
+
+        handleL.addEventListener('pointerdown', e => pointerDown(handleL, 'left', e));
+        handleR.addEventListener('pointerdown', e => pointerDown(handleR, 'right', e));
+        sel.addEventListener('pointerdown', e => pointerDown(sel, 'move', e));
+
+        // Clicking the track background recentres the window there, then drags.
+        track.addEventListener('pointerdown', e => {
+            if (e.target.closest('.rs-handle') || e.target.closest('.rs-selection')) return;
+            if (!series.length) return;
+            e.preventDefault();
+            const rect = track.getBoundingClientRect();
+            const n = series.length;
+            const f = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+            const span = winEnd - winStart;
+            let s = Math.round(f * n - span / 2 - 0.5);
+            s = Math.min(Math.max(0, s), n - 1 - span);
+            winStart = s;
+            winEnd = s + span;
+            begin('move', e);
+            updateHistoryView();
+        });
+
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', end);
+        window.addEventListener('pointercancel', end);
+
+        function nudge(which, ds) {
+            const n = series.length;
+            if (!n) return;
+            const minS = Math.min(MIN_SPAN, n);
+            if (which === 'left') {
+                winStart = Math.min(Math.max(0, winStart + ds), winEnd - minS + 1);
+            } else {
+                winEnd = Math.max(Math.min(n - 1, winEnd + ds), winStart + minS - 1);
+            }
+            updateHistoryView();
+        }
+
+        function keyHandler(which) {
+            return e => {
+                const step = e.shiftKey ? 7 : 1;
+                if (e.key === 'ArrowLeft') { e.preventDefault(); nudge(which, -step); }
+                else if (e.key === 'ArrowRight') { e.preventDefault(); nudge(which, step); }
+            };
+        }
+        handleL.addEventListener('keydown', keyHandler('left'));
+        handleR.addEventListener('keydown', keyHandler('right'));
+    }
+
+    // --- Table rendering ---
+    function getSortedData() {
+        const data = windowData().slice();
+        return data.sort((a, b) => {
+            let valA = a[sortColumn];
+            let valB = b[sortColumn];
+            if (typeof valA === 'string') {
+                return sortDir === 'asc' ? valA.localeCompare(valB) : valB.localeCompare(valA);
+            }
+            return sortDir === 'asc' ? valA - valB : valB - valA;
+        });
+    }
+
+    function getBadgeClass(val) {
+        if (val === 0) return 'badge-zero';
+        if (val < 10) return 'badge-low';
+        if (val < 30) return 'badge-mid';
+        if (val < 80) return 'badge-high';
+        return 'badge-peak';
+    }
+
+    function weekdayLabel(dateStr) {
+        const d = new Date(dateStr + 'T00:00:00');
+        return isNaN(d) ? '' : d.toLocaleDateString('en-US', { weekday: 'short' });
+    }
+
+    function renderTable() {
+        const data = getSortedData();
+        const tbody = document.getElementById('dataTableBody');
+        const totalPages = Math.ceil(data.length / rowsPerPage);
+
+        if (currentPage > totalPages) currentPage = 1;
+        if (currentPage < 1) currentPage = 1;
+
+        const start = (currentPage - 1) * rowsPerPage;
+        const pageData = data.slice(start, start + rowsPerPage);
+
+        if (data.length === 0) {
+            tbody.innerHTML = `
+                <tr><td colspan="3">
+                    <div class="empty-state">
+                        <div class="emoji">📭</div>
+                        <div class="msg">No data for the selected filter</div>
+                    </div>
+                </td></tr>`;
+            document.getElementById('pageInfo').textContent = '';
+            document.getElementById('prevBtn').disabled = true;
+            document.getElementById('nextBtn').disabled = true;
+            return;
+        }
+
+        const showDow = viewMode !== 'monthly';
+        tbody.innerHTML = pageData.map(item => `
+            <tr>
+                <td><span class="date-main">${item.date}</span>${showDow ? `<span class="date-dow">${weekdayLabel(item.date)}</span>` : ''}</td>
+                <td class="num"><span class="badge ${getBadgeClass(item.net_increase)}">${item.net_increase.toLocaleString()}</span></td>
+                <td class="num"><span class="counter-val">${item.total_page_count.toLocaleString()}</span></td>
+            </tr>
+        `).join('');
+
+        document.getElementById('pageInfo').textContent = `Page ${currentPage} of ${totalPages} (${data.length} records)`;
+        document.getElementById('prevBtn').disabled = currentPage === 1;
+        document.getElementById('nextBtn').disabled = currentPage === totalPages;
+
+        // Update sort indicators
+        document.querySelectorAll('thead th').forEach(th => {
+            th.classList.remove('sorted');
+            th.querySelector('.sort-arrow').textContent = '';
+        });
+        const thIdx = sortColumn === 'date' ? 0 : sortColumn === 'net_increase' ? 1 : 2;
+        const ths = document.querySelectorAll('thead th');
+        ths[thIdx].classList.add('sorted');
+        ths[thIdx].querySelector('.sort-arrow').textContent = sortDir === 'asc' ? '▲' : '▼';
+    }
+
+    // --- Event handlers ---
+    function switchDashboardMetric(metric, btn) {
+        dashboardMetric = metric;
+        document.querySelectorAll('.card-header .tabs .tab').forEach(t => t.classList.remove('active'));
+        btn.classList.add('active');
+        renderDashboardChart();
+    }
+
+    function setViewMode(mode, btn) {
+        viewMode = mode;
+        document.getElementById('btnDaily').classList.remove('active');
+        document.getElementById('btnMonthly').classList.remove('active');
+        btn.classList.add('active');
+        currentPage = 1;
+        syncSeries(true);
+        renderHistoryChart();
+        renderSlider();
+        renderTable();
+    }
+
+    function applyFilter() {
+        currentPage = 1;
+        syncSeries(true);
+        renderHistoryChart();
+        renderSlider();
+        renderTable();
+    }
+
+    function resetFilter() {
+        document.getElementById('yearFilter').value = 'all';
+        document.getElementById('monthFilter').innerHTML = '<option value="all">All months</option>';
+        document.getElementById('monthFilter').value = 'all';
+        currentPage = 1;
+        syncSeries(true);
+        renderHistoryChart();
+        renderSlider();
+        renderTable();
+    }
+
+    function sortBy(col) {
+        if (sortColumn === col) {
+            sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+        } else {
+            sortColumn = col;
+            sortDir = 'asc';
+        }
+        renderTable();
+    }
+
+    function changePage(dir) {
+        const data = getSortedData();
+        const totalPages = Math.ceil(data.length / rowsPerPage);
+        if (dir === 'prev' && currentPage > 1) currentPage--;
+        else if (dir === 'next' && currentPage < totalPages) currentPage++;
+        renderTable();
+    }
+
+    // --- Initialize ---
+    initTheme();
+    initKPI();
+    initSparklines();
+    initFilters();
+    syncSeries(true);
+    renderDashboardChart();
+    renderMonthlyChart();
+    renderHistoryChart();
+    renderSlider();
+    renderTable();
+    initSlider();
+    document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+</script>
 </body>
 </html>

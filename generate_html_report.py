@@ -108,6 +108,22 @@ def generate_report():
     html = template.replace('{chart_data}', json.dumps(data))
     html = html.replace('{summary_data}', json.dumps(summary))
     html = html.replace('{generated_at}', datetime.now().strftime('%Y-%m-%d %H:%M'))
+    printer_ip = str(config.get('printer', {}).get('ip_address', ''))
+    html = html.replace('{printer_ip}', printer_ip)
+
+    # Inline the vendored Chart.js so the report works offline; fall back to CDN
+    chart_tag = '<!--CHART_JS-->'
+    if chart_tag in html:
+        vendor_js = os.path.join(script_dir, 'templates', 'vendor', 'chart.umd.min.js')
+        if os.path.exists(vendor_js):
+            with open(vendor_js, 'r', encoding='utf-8') as f:
+                chart_js = f.read()
+            html = html.replace(chart_tag, '<script>' + chart_js + '</script>')
+        else:
+            html = html.replace(
+                chart_tag,
+                '<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>'
+            )
 
     # Ensure output directory exists
     os.makedirs(os.path.dirname(HTML_FILE), exist_ok=True)
