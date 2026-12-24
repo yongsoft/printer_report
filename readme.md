@@ -44,7 +44,7 @@ The generated report (`reports/printer_report.html`) is a single self-contained 
 ## Installation
 
 ```bash
-git clone https://github.com/yongsoft/print_report.git
+git clone https://github.com/yongsoft/printer_report.git
 cd print_report
 python -m venv venv && source venv/bin/activate
 pip install pysnmp pyyaml
