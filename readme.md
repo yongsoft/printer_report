@@ -29,10 +29,8 @@ The generated report (`reports/printer_report.html`) is a single self-contained 
 
 - **Hero header** – printer model, SNMP address, reporting period and generation time.
 - **KPI cards** – total pages printed, average pages per day, busiest day and active days, each with a mini sparkline (or a progress meter for active days).
-- **Last 30 days** – daily bars, switchable to a cumulative page-count line.
-- **Monthly summary** – pages per month for the last 12 months, with the peak month highlighted.
-- **Historical data** – full history chart + table with:
-  - year / month filters and a daily / monthly view switch;
+- **Historical data** – the main chart + table (daily or monthly view), with:
+  - year / month filters and a daily / monthly view switch (monthly view also reports the peak month);
   - sortable columns, pagination, colour-coded daily counts;
   - a **time-window slider**: drag the handles to resize the visible window, drag the selection to pan, click the track to jump, or use the presets (`30D / 90D / 1Y / All` in daily view, `6M / 12M / All` in monthly view). The chart and the table always show only the selected window (default: last 90 days / 12 months).
 
