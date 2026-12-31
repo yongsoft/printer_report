@@ -1018,7 +1018,7 @@
     // --- Initialize KPI ---
     function initKPI() {
         document.getElementById('kpiTotalPages').textContent = summary.total_pages.toLocaleString();
-        document.getElementById('kpiTotalPagesSub').textContent = `Since ${summary.first_date}`;
+        document.getElementById('kpiTotalPagesSub').textContent = `Latest counter · ${summary.last_date || summary.first_date}`;
 
         document.getElementById('kpiAvgDaily').textContent = summary.avg_daily.toFixed(1);
         document.getElementById('kpiAvgDailySub').textContent = `Across ${summary.total_days} days`;

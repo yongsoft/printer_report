@@ -19,6 +19,7 @@ with open(config_path, 'r') as f:
 
 # Construct absolute path for CSV file (legacy / migration source)
 CSV_FILE = os.path.join(script_dir, config['csv_file_name'])
+PRINTER_TIMEOUT = int((config.get('printer') or {}).get('timeout', 5))
 
 # Configure logging
 logger = logging.getLogger('report_logger')
@@ -78,23 +79,26 @@ async def check_network_connectivity(ip_address, community_string='public', port
         return False
 
 
-async def get_printer_page_count(ip_address, community_string):
+async def get_printer_page_count(ip_address, community_string, timeout=None):
     """
-    Query the printer for the page count using SNMP.
+    Query the printer for the page count using SNMP and update today's record.
+    Safe to call repeatedly; the latest reading for today is kept.
     """
     current_date = datetime.now().strftime("%Y-%m-%d")
+    if timeout is None:
+        timeout = PRINTER_TIMEOUT
 
-    # Skip if data already exists for today
-    if db.is_data_exists_for_date(current_date):
-        logger.info(f"Data already exists for {current_date}, skipping")
-        return
-
-    if not await check_network_connectivity(ip_address, community_string, port=161, timeout=timeout):
-        logger.error(f"Printer at {ip_address} is not reachable. Please check the network connection.")
+    def handle_unavailable():
+        if db.is_data_exists_for_date(current_date):
+            return
         previous_page_count, previous_date = db.read_previous_page_count()
         if previous_page_count > 0:
             db.write_page_count(current_date, previous_page_count, 0)
             logger.info(f'Using previous page count from {previous_date}: {previous_page_count}')
+
+    if not await check_network_connectivity(ip_address, community_string, port=161, timeout=timeout):
+        logger.error(f"Printer at {ip_address} is not reachable. Please check the network connection.")
+        handle_unavailable()
         return
 
     oid = ObjectType(ObjectIdentity('1.3.6.1.2.1.43.10.2.1.4.1.1'))
@@ -108,30 +112,24 @@ async def get_printer_page_count(ip_address, community_string):
         )
         if error_indication:
             logger.error(f'Query failed: {error_indication}')
-            previous_page_count, previous_date = db.read_previous_page_count()
-            if previous_page_count > 0:
-                db.write_page_count(current_date, previous_page_count, 0)
-                logger.info(f'Using previous page count from {previous_date}: {previous_page_count}')
+            handle_unavailable()
             return
         elif error_status:
             logger.error(f'Query failed: {error_status.prettyPrint()} at index {error_index}')
-            previous_page_count, previous_date = db.read_previous_page_count()
-            if previous_page_count > 0:
-                db.write_page_count(current_date, previous_page_count, 0)
-                logger.info(f'Using previous page count from {previous_date}: {previous_page_count}')
+            handle_unavailable()
         else:
             for var_bind in var_binds:
                 page_count = int(var_bind[1])
-                previous_page_count, _ = db.read_previous_page_count()
-                net_increase = page_count - previous_page_count if previous_page_count >= 0 else 0
+                baseline, baseline_date = db.read_previous_page_count_before(current_date)
+                net_increase = max(0, page_count - baseline) if baseline_date else page_count
                 db.write_page_count(current_date, page_count, net_increase)
-                logger.info(f'Print page count: {page_count}, Net increase: {net_increase}')
+                logger.info(
+                    f'Print page count: {page_count}, Net increase: {net_increase} '
+                    f'(baseline {baseline} on {baseline_date})'
+                )
     except Exception as e:
         logger.error(f"An unexpected error occurred: {e}")
-        previous_page_count, previous_date = db.read_previous_page_count()
-        if previous_page_count > 0:
-            db.write_page_count(current_date, previous_page_count, 0)
-            logger.info(f'Using previous page count from {previous_date}: {previous_page_count}')
+        handle_unavailable()
 
 
 if __name__ == "__main__":
@@ -152,7 +150,7 @@ if __name__ == "__main__":
             logger.error(f"Failed to connect to printer at {printer_ip}:{port}")
             exit(1)
 
-        await get_printer_page_count(printer_ip, community)
+        await get_printer_page_count(printer_ip, community, timeout)
 
         # Fill missing dates
         db.fill_missing_dates()

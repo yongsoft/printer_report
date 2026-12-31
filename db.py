@@ -135,6 +135,24 @@ def read_previous_page_count():
         conn.close()
 
 
+def read_previous_page_count_before(date_str):
+    """Read the most recent page count strictly before date_str."""
+    conn = get_connection()
+    try:
+        row = conn.execute(
+            'SELECT total_page_count, date FROM page_counts WHERE date < ? ORDER BY date DESC LIMIT 1',
+            (date_str,)
+        ).fetchone()
+        if row:
+            return int(row[0]), row[1]
+        return 0, None
+    except Exception as e:
+        logger.error(f"Failed to read previous page count before {date_str}: {e}")
+        return 0, None
+    finally:
+        conn.close()
+
+
 def is_data_exists_for_date(date_str):
     """Check if data already exists for a given date."""
     conn = get_connection()

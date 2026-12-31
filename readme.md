@@ -22,6 +22,7 @@ Tested with the **HP Smart Tank 51x Series**.
 - Light / dark theme (follows the system preference, toggle persisted in `localStorage`)
 - Fully offline report: Chart.js is inlined at generation time, no CDN required
 - Configurable logging and reporting via YAML
+- Native macOS WidgetKit desktop widget (medium) showing lifetime pages, today's pages and this month's pages; built with Command Line Tools only (no full Xcode required)
 
 ## Report
 
@@ -92,6 +93,33 @@ python generate_html_report.py
 
 Writes the report to the configured output path (default `reports/printer_report.html`). `templates/vendor/chart.umd.min.js` is inlined into the HTML; if that file is missing the generator falls back to the Chart.js CDN.
 
+### macOS desktop widget (optional)
+
+<img src="docs/screenshots/widget-dark.png" alt="Printer Report desktop widget" width="516">
+
+The native WidgetKit widget shows three numbers: lifetime pages, today's pages and this month's pages.
+
+It reads live data from a small local API server (`api_server.py`, default `http://127.0.0.1:8203`) and serves the generated HTML report at `/`. While running, the API server also polls the printer over SNMP every 60 seconds and updates today's page count:
+
+```bash
+venv/bin/python api_server.py
+```
+
+`PRINTER_REPORT_PORT` and `PRINTER_POLL_INTERVAL` environment variables override the port and SNMP poll interval.
+
+Then build and install the widget with the Command Line Tools:
+
+```bash
+cd native
+./build_clt.sh
+cp -R build/PrinterReport.app /Applications/
+/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f /Applications/PrinterReport.app
+pluginkit -a /Applications/PrinterReport.app/Contents/PlugIns/PrinterReportWidgetExtension.appex
+open -a /Applications/PrinterReport.app
+```
+
+Right-click the desktop, choose **Edit Widgets**, search for **Printer Report**, and add the medium widget. The API server re-reads the printer over SNMP every minute and, when the values shown by the widget change (page count, today, this month, or the date rolls over), runs the bundled `PrinterReport.app/Contents/MacOS/WidgetReloader` to call `WidgetCenter.reloadTimelines` for an immediate refresh. The widget's own timeline schedule is only a 30-minute fallback, keeping it inside WidgetKit's refresh budget. `PRINTER_WIDGET_RELOADER` overrides the reloader path. `native/build.sh` is an alternative build path when full Xcode is installed.
+
 ### Storage
 
 Data lives in `printer_data.db` (SQLite, WAL mode). On first run, rows from the legacy `printer_page_counts.csv` are migrated automatically if the database is empty. The database file, logs and the legacy CSV are git-ignored.
@@ -103,7 +131,9 @@ print_report/
 ├── config.yaml                 # Configuration
 ├── printer.py                  # SNMP data collection
 ├── db.py                       # SQLite storage layer
+├── api_server.py               # Local API for the widget (serves report + polls SNMP)
 ├── generate_html_report.py     # Report generation
+├── native/                     # macOS WidgetKit widget & WidgetReloader helper
 ├── templates/
 │   ├── report_template.html    # Report template (HTML/CSS/JS)
 │   └── vendor/

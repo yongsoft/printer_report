@@ -52,15 +52,18 @@ def compute_summary(data):
             'busiest_day_count': 0,
             'busiest_day_date': '',
             'first_date': '',
+            'last_date': '',
         }
 
-    total_pages = data[-1]['total_page_count'] - data[0]['total_page_count'] + data[0]['net_increase']
+    # The printer's lifetime page counter as of the latest recorded day.
+    total_pages = data[-1]['total_page_count']
     total_days = len(data)
     active_days = sum(1 for d in data if d['net_increase'] > 0)
     avg_daily = sum(d['net_increase'] for d in data) / total_days if total_days > 0 else 0
 
     busiest = max(data, key=lambda d: d['net_increase'])
     first_date = data[0]['date']
+    last_date = data[-1]['date']
 
     return {
         'total_pages': total_pages,
@@ -70,6 +73,7 @@ def compute_summary(data):
         'busiest_day_count': busiest['net_increase'],
         'busiest_day_date': busiest['date'],
         'first_date': first_date,
+        'last_date': last_date,
     }
 
 

@@ -23,3 +23,9 @@ logs/
 
 # WorkBuddy internal
 .workbuddy-ai/
+
+# Native widget build artifacts
+native/build/
+native/.overlay/
+native/PrinterReportWidget.xcodeproj/
+native/*/Info.plist
